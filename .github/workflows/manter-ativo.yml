@@ -1,0 +1,24 @@
+name: Manter relógio ativo
+
+# O GitHub desliga agendamentos de repositórios sem commits há 60 dias.
+# Uma vez por semana, reativa os dois workflows pela API (isso zera a contagem).
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  manter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Reativar workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for w in relogio.yml manter-ativo.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$w/enable" && echo "ok $w"
+          done
